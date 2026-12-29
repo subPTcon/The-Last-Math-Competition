@@ -1,0 +1,201 @@
+The Last Math Competition    00000001677    Disproved
+subPTcon                     29 December 2026
+
+Reproduction record
+===================
+
+See PR.md for the executable commands. All non-commented commands in its shell
+block ran from a fresh project copy with no project build products. The copy
+included the pinned external package checkouts and their compiled dependencies.
+The optional Mathlib cache download was omitted. The build completed without
+warnings or errors. All 27 Apollonian source files, Main.lean and the separate
+Verify.lean executable also passed with -DwarningAsError=true.
+
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
+Python 3.12.14, NumPy 2.3.5
+pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)
+Latexmk 4.86
+
+Mathematical correspondence
+===========================
+
+Both versions ask for convergence of the normalized-Laplacian spectral gap of a
+random Apollonian network to an explicit real constant strictly greater than 1/2.
+The main theorem excludes every such real constant. Uniform.Concentrates
+quantifies over all positive deviation thresholds. The graph is finite, simple,
+undirected and unweighted. The orientation used for counting is discarded.
+The matrix is the real symmetric normalized Laplacian. The nullspace has
+dimension one, and Network.gap_spec attests to an attained least positive
+eigenvalue with a nonzero eigenvector.
+
+The ordinary planar model starts at the first forced split. There are n+4
+vertices after n more steps. Each step averages over every active bounded
+face. There is no conditioning on the two marked regions. The finite means,
+probabilities and disproof require no probability-space assumptions.
+Realizes.almost_sure is a separate result for any realization with the joint
+finite laws of the recorded potentials and the terminal gap. The construction
+of an infinite product measure is unnecessary for the disproof.
+
+The universal bound covers every history, including growth on both sides
+of the seed triangle. It excludes convergence to c > 1/2 pathwise and in
+probability without a uniformity hypothesis. The fixed-edge history attains
+the limiting upper bound. See the report for the elementary consequences for
+expectations and convergence in law.
+
+These five cross-checks also compiled as a standalone Lean file importing
+Main. They were written and run by the same agent as a second pass. To
+reproduce them, copy the block below into a separate file and run
+lake env lean -DwarningAsError=true on it from lean4/.
+
+--- Begin Lean cross-checks ---
+import Main
+
+open Filter Topology SimpleGraph Matrix Finset
+open TLMC.P00000001677
+open scoped Classical
+
+-- Re-express the gap with Mathlib's combinatorial Laplacian and
+-- an explicit diagonal normalization.
+example {V : Type} [Fintype V] [DecidableEq V] (N : Network V) :
+    let D := diagonal (fun v => (Real.sqrt (N.graph.degree v : ℝ))⁻¹)
+    IsLeast {a : ℝ | 0 < a ∧ ∃ y : V → ℝ, y ≠ 0 ∧
+       (D * N.graph.lapMatrix ℝ * D) *ᵥ y = a • y} (gap N.graph) := by
+  exact N.gap_spec.1
+
+-- Independent restatement of the conjectured convergence with
+-- explicit deviation events, finite averages and initial labels.
+example : ¬ ∃ c : ℝ, 1/2 < c ∧ ∀ ε : ℝ, 0 < ε →
+    Tendsto (fun n => avg
+      (fun D : Stage (Fin 4 ⊕ Fin n) =>
+        if ε ≤ |gap (rawGraph D.p) - c| then (1 : ℝ) else 0)
+      ((List.finRange n).map Sum.inr)
+      (Uniform.seed n).initial)
+      atTop (𝓝 0) := by
+  exact TLMC.P00000001677.main
+
+-- Direct arbitrary-history specialization with graph order as index.
+example (N : ∀ n, Network (Fin (n+3))) :
+    ¬ ∃ c : ℝ, 1/2 < c ∧
+      Tendsto (fun n => gap (N n).graph) atTop (𝓝 c) :=
+  pathwise (k := fun n => n) tendsto_id
+    (Eventually.of_forall fun n => possible_gap (N n) (by simp))
+
+-- A valid network exists at every order N >= 3.
+example (n : ℕ) : Possible (n+3) (gap (Fan.net n).graph) :=
+  possible_gap (Fan.net n) (by simp [Fan.Vertex])
+
+-- The uniform law has total mass one and the endpoint law is exact.
+example (n : ℕ) (c ε : ℝ) :
+    Uniform.probability n (fun _ _ => True) = 1 ∧
+    Uniform.probability n (fun _ y => ε ≤ |y-c|) = Uniform.outside c ε n :=
+  ⟨Uniform.trivial_event n, Uniform.same_tail n c ε⟩
+--- End Lean cross-checks ---
+
+Pinned external packages and source inspection
+==============================================
+
+mathlib c44e0c8ee63ca166450922a373c7409c5d26b00b clean
+plausible 77e08eddc486491d7b9e470926b3dbe50319451a clean
+LeanSearchClient 25078369972d295301f5a1e53c3e5850cf6d9d4c clean
+importGraph e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b clean
+proofwidgets c4919189477c3221e6a204008998b0d724f49904 clean
+aesop 5d50b08dedd7d69b3d9b3176e0d58a23af228884 clean
+Qq fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02 clean
+batteries f5d04a9c4973d401c8c92500711518f7c656f034 clean
+Cli 02dbd02bc00ec4916e99b04b2245b30200e200d0 clean
+All 9 package checkouts match lake-manifest.json.
+Source scan passed for 28 proof modules and Verify.lean.
+Scan pattern (outside comments): \b(?:sorry|admit|sorryAx|native_decide|axiom|constant|opaque|unsafe|partial|implemented_by|extern|macro|syntax|elab|run_cmd|exact\?|decide\!)\b
+No bidirectional control characters or trailing whitespace.
+The verification executable is separate from the proof imports.
+
+Main and supporting results
+===========================
+
+lake env lean --trust=0 -DwarningAsError=true Main.lean
+
+'TLMC.P00000001677.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Network.gap_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Network.finite_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.pathwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.no_convergence_in_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Uniform.mean_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Uniform.concentrates_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Uniform.Realizes.in_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Uniform.Realizes.almost_sure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TLMC.P00000001677.Fan.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Separate kernel replay
+======================
+
+Verify.lean obtains all safe declarations from the proof modules. It rejects
+unexpected assumptions, partial declarations, duplicates and missing modules.
+It checks transitive dependencies and replays the declarations in a fresh
+environment containing only the external imports. The listed runtime artifacts
+are Lean-generated internal compiler stages, specializations and lifted
+functions. They do not participate in the kernel proof.
+
+Apollonian.Process: 87 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Tree: 29 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Block: 23 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Network: 20 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Counts: 23 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Minimum: 10 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Form: 21 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Normalized: 24 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Trial: 13 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Estimate: 10 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Limit: 5 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Faces: 25 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Watch: 43 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Stage: 77 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Schedule: 22 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Ratio: 15 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Terminal: 19 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Decay: 11 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Average: 11 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.History: 21 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Uniform: 23 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.FiniteLaw: 6 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.AlmostSure: 11 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Distribution: 3 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Fan: 63 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Hubs: 10 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Apollonian.Sharp: 4 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Main: 2 declarations, dependencies #[propext, Quot.sound, Classical.choice]
+Kernel replay passed for 631 declarations in 28 modules.
+Compiler runtime artifacts outside the proof: 329.
+
+Exact integer checks
+====================
+
+1 side(s), histories by number of insertions: [1, 1, 3, 15, 105, 945, 10395]
+2 side(s), histories by number of insertions: [1, 2, 8, 48, 384, 3840]
+Exhaustive histories including all prefixes: 15748
+Larger checks across thresholds: 54
+All exact checks passed.
+
+Illustrative floating-point checks
+==================================
+
+vertices  mean of 12 uniform gaps  fixed-edge gap
+      16                0.2865286       0.5356107
+      32                0.1510784       0.5091106
+      64                0.0818048       0.5023368
+     128                0.0478763       0.5005931
+     256                0.0286287       0.5001494
+     512                0.0166004       0.5000375
+    1024                0.0102400       0.5000094
+
+The table agrees with the printed report to seven decimal places.
+No numerical result is used by the formal proof.
+
+Report
+======
+
+The LaTeX source compiled under latexmk with shell escapes disabled.
+The second pass resolved all references. The final log has no warnings.
+All seven A4 pages were inspected. The standalone build and the build
+from the PR commands have identical extracted text and identical page
+renders at 150 dpi.

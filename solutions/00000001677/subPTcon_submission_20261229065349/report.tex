@@ -1,0 +1,554 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{fancyhdr,titlesec}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfencoding=auto,hidelinks]{hyperref}
+\hypersetup{pdftitle={The spectral gap of random Apollonian networks},
+  pdfauthor={subPTcon},pdfsubject={The Last Math Competition, conjecture 00000001677}}
+\definecolor{ink}{HTML}{122E47}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{light}{HTML}{ECF6F4}
+\definecolor{brick}{HTML}{AC4524}
+\definecolor{quiet}{HTML}{466174}
+\definecolor{line}{HTML}{B5C9D1}
+\definecolor{sand}{HTML}{F9E6D9}
+\definecolor{water}{HTML}{B8E1DE}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{quiet}The Last Math Competition}
+\fancyhead[R]{\small\sffamily\color{quiet}Conjecture \textbf{00000001677}}
+\fancyfoot[L]{\small\sffamily\color{quiet}subPTcon\quad\textcolor{line}{/}\quad 29 December 2026}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .5pt\hfill}}
+\titleformat{\section}{\sffamily\LARGE\bfseries\color{ink}}{\textcolor{teal}{\thesection}}{.7em}{}
+\titlespacing*{\section}{0pt}{0pt}{8pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .4pt minus .4pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.115}
+\raggedbottom
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\gap}{\gamma}
+\newcommand{\energy}{\mathcal E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\topic}[1]{\textcolor{teal}{\sffamily\bfseries #1.}\enspace}
+\newcommand{\id}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\figcap}[1]{\par{\small\sffamily\color{quiet}#1\par}}
+\newenvironment{highlight}{\par\begingroup\setlength{\fboxsep}{10pt}\begin{lrbox}{0}%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}}%
+{\end{minipage}\end{lrbox}\colorbox{light}{\usebox{0}}\par\endgroup}
+\begin{document}
+
+
+{\sffamily\bfseries\color{brick}\small DISPROOF\par}
+{\color{ink}\sffamily\bfseries\fontsize{23}{27}\selectfont
+The spectral gap of random\\Apollonian networks\par}
+\vspace{3pt}
+
+Both versions of conjecture 00000001677 propose that the normalized
+Laplacian spectral gap converges to an explicit constant \(c>1/2\).
+Write \(\gap(G)\) for this gap. We give a uniform upper bound valid for every history and determine
+the actual limit under uniform face selection.
+
+\begin{highlight}
+\topic{Theorem}For an Apollonian network \(G\) on \(N\) vertices and an
+integer \(r\ge 1\),
+\[
+  N\ge 3(r+1)^2+2 \quad\Longrightarrow\quad
+  0<\gap(G)\le \frac12+\frac1r .
+\]
+The asymptotic upper bound \(1/2\) is sharp over deterministic histories.
+For uniform subdivision of bounded faces, \(\gap(G)\) tends to
+\textbf{zero} in mean, in probability and almost surely.
+\end{highlight}
+
+\topic{The model}Start with a triangle. An insertion chooses an active
+triangular face, places a new vertex inside it and joins it to the three
+corners. The three new faces replace the selected face. Edges are
+undirected and unweighted. In the usual planar random model, only the
+bounded faces are active and every active face has the same conditional
+probability of selection. The first insertion is forced.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+\foreach \k in {0,1,2}{
+ \begin{scope}[xshift=\k*5.35cm]
+ \coordinate (A) at (0,0);
+ \coordinate (B) at (4,0);
+ \coordinate (C) at (2,2.76);
+ \coordinate (D) at (2,.93);
+ \ifnum\k>0
+   \fill[water] (B)--(C)--(D)--cycle;
+   \fill[sand] (A)--(D)--(C)--cycle;
+   \draw[ink,semithick] (A)--(D)--(B) (D)--(C);
+   \fill[ink] (D) circle(1.9pt);
+ \fi
+ \ifnum\k=2
+   \coordinate (E) at (2.66,1.23);
+   \draw[teal,very thick] (C)--(E)--(B) (D)--(E);
+   \fill[teal] (E) circle(2.2pt);
+ \fi
+ \draw[ink,thick] (A)--(B)--(C)--cycle;
+ \foreach \v in {A,B,C} \fill[ink] (\v) circle(1.9pt);
+ \node[below,font=\sffamily\small,text=quiet] at (2,-.13)
+   {\ifcase\k One active face\or Two regions marked\or Five active faces\fi};
+ \end{scope}
+}
+\foreach \k in {4.25,9.60}
+  \draw[-{Stealth[length=2.6mm]},quiet,thick] (\k,1.08)--++(.88,0);
+\end{tikzpicture}
+\end{center}
+\figcap{The colors record descendants of two child faces. All three
+child faces remain eligible at the second insertion.}
+
+\topic{Scope}The deterministic argument also allows both sides of the
+seed triangle to be active. The two sides have separate face histories
+and share the three seed edges. After one insertion this includes the
+convention of starting with a tetrahedron and selecting any face.
+Several simultaneous subdivisions of distinct active faces can be
+ordered arbitrarily without changing the resulting graph.
+
+\topic{Proof plan}A whole subtriangle supplies a low-energy test function
+for every history. For the random process, tracking the original corners
+of two fixed subtriangles gives a much smaller test quotient. The
+deterministic disproof ends on page~\pageref{sec:universal}.
+
+
+\newpage
+\section{A test function for the normalized gap}
+
+Let \(G=(V,E)\) be any graph produced by the construction. It is
+connected by induction, since each inserted vertex has three older
+neighbors. Its vertex degrees \(d_v\) are positive. Write \(A\) for its
+adjacency matrix, \(D=\operatorname{diag}(d_v)\), and
+\[
+ L=D-A,\qquad M=D^{-1/2}LD^{-1/2},\qquad
+ u=(\sqrt{d_v})_{v\in V}.
+\]
+For real vertex values \(x=(x_v)\), put
+\[
+ m(x)=\sum_v d_vx_v,\qquad
+ Q(x)=\sum_v d_vx_v^2,\qquad
+ \energy(x)=x^\top Lx=\sum_{\{v,w\}\in E}(x_v-x_w)^2 .
+\]
+Every edge appears once in the last sum. With \(y=D^{1/2}x\), the
+three quantities are respectively \(u^\top y\), \(y^\top y\) and
+\(y^\top My\). In particular \(M\) is positive semidefinite, \(Mu=0\)
+and its kernel is spanned by \(u\), since zero energy forces \(x\)
+to be constant along every path. Thus the second eigenvalue is the
+smallest strictly positive eigenvalue.
+
+\topic{Variational characterization}
+For completeness, the Lean development derives the characterization
+directly from the real matrix eigenvector equation. Minimize \(y^\top My\)
+on the compact unit sphere in \(u^\perp\), which is nonempty since
+\(|V|\ge3\). At a minimizer \(y\), let \(a=y^\top My>0\) and
+\(z=My-ay\). Then \(z\perp u\). Homogeneity gives
+\(w^\top(M-aI)w\ge0\) for every \(w\perp u\). Taking \(w=z+ty\) yields
+\[
+ 0\le z^\top(M-aI)z+2t\|z\|^2
+ \quad\text{for every }t\in\R .
+\]
+Consequently \(z=0\). Every eigenvector for a positive eigenvalue is
+orthogonal to \(u\) by symmetry, so the attained minimum is \(\gap(G)\).
+In particular,
+\begin{equation}\label{eq:rayleigh}
+ \gap(G)=\min_{\substack{x\ne0\\ m(x)=0}}\frac{\energy(x)}{Q(x)} .
+\end{equation}
+
+\topic{A cut of prescribed volume}
+For \(S\subset V\) let \(s=\vol(S)=\sum_{v\in S} d_v\) and
+\(W=\vol(V)=6N-12\), since the graph has \(3+3(N-3)\) edges.
+Let \(b\) count edges with precisely one endpoint in \(S\).
+If \(0<s<W\), take \(x=\mathbf 1_S-s/W\). Direct expansion gives
+\(m(x)=0\), \(\energy(x)=b\) and \(Q(x)=s(W-s)/W\). Hence
+\begin{equation}\label{eq:cut}
+ \boxed{\displaystyle\gap(G)\ \le\ \frac{bW}{s(W-s)} .}
+\end{equation}
+For a singleton \(S\), \(s=b\le W/2\) because each incident edge
+also contributes a degree at its other endpoint. This gives
+\(\gap(G)\le2\), useful when a marked region is still empty.
+
+\medskip
+\begin{highlight}
+\topic{Check at the first insertion}The graph is \(K_4\). A singleton
+has \(s=b=3\) and \(W=12\), giving the upper bound \(4/3\).
+Here \(M=(4I-\mathbf 1\mathbf 1^\top)/3\) acts by \(4/3\) on
+\(\mathbf 1^\perp\). The test is exact at this step.
+\end{highlight}
+
+\newpage
+\section{An obstruction for every history}\label{sec:universal}
+
+\topic{Finding the cut}Put \(k=r+1\) with \(r\ge1\), and suppose
+\(N\ge3k^2+2\). There are \(N-3\) insertions distributed between the
+two sides of the initial triangle, allowing one side to be empty.
+Since \(N\ge2k+3\), at least one side received \(k\) or more.
+
+Represent the history on that side by a ternary tree. An internal
+node is the first insertion in a face, its children are the three new
+faces, and an unsplit face is a leaf. The size of a node is the number
+of insertions in its subtree. Starting at the root, move to a child of
+size at least \(k\) as long as one exists. Sizes strictly decrease.
+At the stopping node the interior vertex set \(S\) has size \(t\) with
+\[
+  k\le t\le 1+3(k-1)\le 3k.
+\]
+The three original corners of this region are excluded from \(S\).
+
+\begin{center}
+\begin{minipage}{.50\linewidth}
+\centering
+\begin{tikzpicture}[x=.94cm,y=.91cm,
+ slot/.style={circle,draw=quiet,fill=white,minimum size=6.7mm,inner sep=1pt,
+ font=\sffamily\small,text=ink},
+ pathmark/.style={line width=1.2pt,teal,-{Stealth[length=2.1mm]}}]
+ \fill[light,rounded corners=6pt] (-2.25,-2.82) rectangle (2.25,-.79);
+ \draw[quiet,semithick] (-3,-1.25)--(0,0)--(3,-1.25)
+    (-1.58,-2.35)--(0,-1.25)--(1.58,-2.35) (0,-2.35)--(0,-1.25);
+ \node[slot] (r) at (0,0) {13};
+ \node[slot] at (-3,-1.25) {2};
+ \node[slot] at (3,-1.25) {3};
+ \node[slot,fill=teal,draw=teal,text=white] (t) at (0,-1.25) {7};
+ \draw[pathmark] (r)--(t);
+ \foreach \x/\s in {-1.58/1,0/3,1.58/2} \node[slot] at (\x,-2.35) {\s};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.46\linewidth}
+\figcap{A subtree with \(k=4\). Each label is the number of insertions
+beneath a face, including its first split. From size 13 we descend to
+size 7. Its three children have sizes 1, 3 and 2, so we stop with
+\(t=7\). Lower levels are omitted.}
+\end{minipage}
+\end{center}
+
+\topic{Counting birth edges}
+Any later active face containing a vertex of \(S\) lies inside the
+region. Indeed, that vertex first appears on its three child faces,
+and all later occurrences come from subdivisions of those faces.
+Thus a vertex outside \(S\) cannot acquire an older neighbor in \(S\)
+at its birth. Each of the \(t\) vertices contributes three birth edges,
+of which \(I\) have both ends in \(S\). Only the first vertex can lack
+an older neighbor in \(S\), because every child face contains the
+vertex that created it. We obtain
+\[
+  t-1\le I\le 3t,\quad b=3t-I,\quad s=3t+I,\quad
+  2b-s=3(t-I)\le3 .
+\]
+In particular \(3k\le4k-1\le s\le18k\), while
+\(W=6N-12\ge18k^2\ge ks\). Hence \(0<s<W\). By \eqref{eq:cut},
+\begin{align*}
+ \gap(G)
+ &\le \frac{b}{s}\frac{W}{W-s}
+ \le \left(\frac12+\frac{3}{2s}\right)\frac{k}{k-1}\\
+ &\le \frac{k+1}{2k}\frac{k}{k-1}
+ = \frac12+\frac1r .
+\end{align*}
+
+\begin{highlight}
+\topic{Disproof}Fix any \(c>1/2\) and put
+\(\delta=(c-1/2)/2\). Choose an integer \(r\) with \(1/r<\delta\).
+Every sufficiently large graph has \(\gap(G)<c-\delta\).
+Thus the probability of a deviation of at least \(\delta\) is one at
+all sufficiently large orders. No such \(c\) can be a limit in
+probability, an almost sure limit, or a limit of the means.
+\end{highlight}
+
+Convergence in law to the point mass at \(c\) also fails. The function \(x\mapsto\max(0,1-|x-c|/\delta)\) is bounded and
+continuous, with value one at \(c\) and eventual expectation zero.
+
+\newpage
+\section{What uniform face selection changes}
+
+Let \(j\) count insertions after the forced first insertion. At step \(j\)
+there are \(j+4\) vertices and \(F_j=2j+3\) active bounded faces.
+Mark two of the first three child faces, as on page 1, and retain each
+mark on all descendants. Write \(\F_j\) for the history through step \(j\).
+
+\topic{Corner counts}For one marked region let \(S\) be its interior
+vertices, \(t=|S|\), and \(Z\) the three corners it had when marked.
+Let \(m\) be its number of active faces and let \(B\) count occurrences
+of vertices of \(Z\) on those faces, with multiplicity. Then
+\begin{equation}\label{eq:charge}
+  m=2t+1,\qquad B=3+b,\qquad R=B/m ,
+\end{equation}
+where \(b\) is the cut size of \(S\). Initially \(m=1\) and \(B=3\).
+Splitting a local face \(g\) increases \(m\) by two. Each old corner
+of \(g\) occurs on exactly two children, so the increase in \(B\) is
+\(\ell(g)=|g\cap Z|\). This is also the number of new edges from
+the inserted vertex to \(Z\). As on page~\pageref{sec:universal},
+no insertion outside the region has an older neighbor in \(S\).
+This proves \eqref{eq:charge} throughout the process.
+
+\begin{center}
+\begin{minipage}{.54\linewidth}
+\centering
+\begin{tikzpicture}[line cap=round,line join=round,font=\sffamily\small]
+\foreach \k in {0,1}{
+ \begin{scope}[xshift=\k*4.35cm]
+ \coordinate (A) at (0,0);
+ \coordinate (B) at (3.25,0);
+ \coordinate (C) at (1.625,2.45);
+ \coordinate (X) at (1.625,.88);
+ \fill[light] (A)--(B)--(C)--cycle;
+ \ifnum\k=0
+  \node[text=ink] at (1.625,.83) {2};
+ \else
+  \draw[quiet,thick] (X)--(C);
+  \draw[teal,very thick] (A)--(X)--(B);
+  \fill[quiet] (X) circle(2.3pt);
+  \node[text=ink] at (1.625,.32) {2};
+  \node[text=ink] at (1.13,1.08) {1};
+  \node[text=ink] at (2.12,1.08) {1};
+ \fi
+ \draw[ink,thick] (A)--(B)--(C)--cycle;
+ \foreach \v in {A,B} \fill[brick] (\v) circle(3.3pt);
+ \fill[quiet] (C) circle(2.3pt);
+ \end{scope}
+}
+\draw[-{Stealth[length=2.7mm]},quiet,thick] (3.34,.95)--(4.26,.95);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.43\linewidth}
+\figcap{A face with two of the original corners (orange) contributes
+2 to \(B\). Its three children contribute \(1+2+1=4\). The two new
+teal edges cross the boundary of the interior vertex set, increasing
+\(b\) by the same amount.}
+\end{minipage}
+\end{center}
+
+\topic{From faces to the gap}Let \(P_j\) be the sum of the two values
+of \(R\), so \(P_0=6\). The two interiors are disjoint, and one of them
+has volume \(s\le W/2\). For this region, if \(t>0\) then
+\(s\ge3t\ge 2t+1=m\). Inequality \eqref{eq:cut} gives
+\(\gap(G)\le 2b/s\le 2B/m\).
+If \(t=0\), then \(R=3\) and the singleton bound suffices.
+In either case, writing \(X_j\) for the current gap,
+\begin{equation}\label{eq:envelope}
+ 0<X_j\le2P_j .
+\end{equation}
+
+\topic{Averaging over all faces}
+Condition on \(\F_j\) and abbreviate \(F=F_j\).
+An outside choice leaves \(R\) unchanged. A local choice \(g\)
+gives the new ratio \((B+\ell(g))/(m+2)\).
+The sum of \(\ell(g)\) over the \(m\) local choices equals \(B\).
+The conditional average of the next ratio \(R'\) is therefore
+\begin{align*}
+ \E[R'\mid\F_j]
+ &=\frac{1}{F}\left((F-m)\frac Bm+\frac{mB+B}{m+2}\right)\\
+ &=\left(1-\frac{m}{F(m+2)}\right)R
+ \ \le\ \left(1-\frac1{3F}\right)R .
+\end{align*}
+The last step uses \(m\ge1\). Summing over the two marked regions
+requires no independence. We have proved
+\begin{equation}\label{eq:drift}
+ \E[P_{j+1}\mid\F_j]\le q_jP_j,\qquad q_j=1-\frac1{3(2j+3)} .
+\end{equation}
+
+\newpage
+\section{The limit in the uniform model}
+
+\topic{A finite estimate}Set \(d_0=1\) and \(d_{j+1}=q_jd_j\).
+By \eqref{eq:drift}, \(\E P_n\le 6d_n\). To quantify the decay, put
+\(F=2j+3\) and \(z=1/(3F)\). Bernoulli's inequality gives
+\((1+z)^6\ge1+6z=(F+2)/F\). Since \(q_j=1-z>0\) and
+\(q_j(1+z)\le1\), we have \(q_j^6(F+2)\le F\). Multiplication yields
+\[
+  d_n^6(2n+3)\le3,\qquad d_n\longrightarrow0 .
+\]
+By \eqref{eq:envelope} and the bound
+\(\mathbf 1_{\{X_n\ge\varepsilon\}}\le X_n/\varepsilon\) for
+\(\varepsilon>0\),
+\begin{equation}\label{eq:mean}
+ 0\le \E X_n\le12d_n,\qquad
+ \Prob\{X_n\ge\varepsilon\}\le\frac{12d_n}{\varepsilon}.
+\end{equation}
+Thus the gap tends to zero in mean and in probability. For any
+\(c>0\), at least one of \(|X_n|\) and \(|X_n-c|\) is at least \(c/2\).
+The probabilities of these two events cannot both vanish. This is the
+contradiction used by the assumption-free main Lean theorem.
+
+\topic{Control beyond one time}Fix \(k\le n\) and \(\eta>0\).
+Starting at time \(k\), stop at the first \(i\) with \(P_i\ge\eta\),
+or at time \(n\) if no crossing occurs. Holding the value fixed after a
+crossing preserves the conditional inequality with factor one, since
+before a crossing the factor in \eqref{eq:drift} is at most one.
+The stopped value is nonnegative, is at least \(\eta\) on a crossing
+and has expectation at most \(\E P_k\). Hence
+\begin{equation}\label{eq:max}
+ \Prob\{\exists i\in[k,n]\text{ with }P_i\ge\eta\}
+ \le \frac{6 d_k}{\eta}.
+\end{equation}
+For the backward induction used in Lean, consider a history at time
+\(j\le n\). Let \(h_j\) be the conditional probability of at least one
+crossing between \(\max(j,k)\) and \(n\), endpoints included. The
+inductive inequality is
+\[
+   d_j h_j\ \le\ (d_{\max(j,k)}/\eta)\,P_j .
+\]
+At \(j=n\) this reduces to the indicator bound. For \(j<n\),
+a crossing at the current time when \(j\ge k\) gives the inequality
+immediately. Otherwise average the next bound using \eqref{eq:drift},
+\(d_{j+1}=q_jd_j\) and \(d_{\max(j+1,k)}\le d_{\max(j,k)}\).
+Taking \(j=0\) gives \eqref{eq:max}.
+
+\topic{Almost sure convergence}
+Realize the successive uniform choices on one probability space, for
+example by using independent uniform face indices in a fixed ordering
+at each step. For fixed \(k\), the events in \eqref{eq:max} increase
+as \(n\) grows. Continuity from below extends the same bound to the
+event of a crossing at any \(i\ge k\). The probability of infinitely
+many crossings is bounded by \(6d_k/\eta\) for every \(k\), hence is zero.
+Taking the countable family \(\eta=1/(m+1)\), \(m=0,1,\ldots\), gives
+\(P_i\to0\) almost surely. Equation \eqref{eq:envelope} then gives
+\(X_i\to0\) almost surely.
+
+Only the finite joint probabilities of the recorded potentials and
+the final gap were used. This is the precise realization hypothesis
+in the almost sure theorem.
+
+\newpage
+\section{Sharpness of the uniform upper bound}
+
+Always select the unique bounded active face containing the initial
+edge \(ab\). The other vertices, in birth order starting with the third
+seed vertex, form a path. Each insertion joins the new last vertex to
+its predecessor and to \(a,b\), and the face containing \(ab\) is renewed.
+Thus the graph is the join of \(K_2\) with a path on \(N-2\) vertices.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+\coordinate (A) at (0,1.35);
+\coordinate (B) at (0,-1.35);
+\draw[brick,very thick] (A)--(B);
+\foreach \x in {1,...,7}{
+ \draw[quiet!70,semithick] (A)--(1.47*\x,0)--(B);
+}
+\draw[teal,very thick] (1.47,0)--(10.29,0);
+\foreach \x in {1,...,7} \fill[teal] (1.47*\x,0) circle(2.4pt);
+\fill[brick] (A) circle(2.6pt) node[left=4pt,text=ink] {\(a\)};
+\fill[brick] (B) circle(2.6pt) node[left=4pt,text=ink] {\(b\)};
+\node[right=3pt,font=\small\sffamily,text=teal] at (10.29,0) {path};
+\end{tikzpicture}
+\end{center}
+\figcap{An abstract drawing of the fixed-edge history. The path is shown
+in reverse birth order, with the newest vertex nearest the edge \(ab\).}
+
+\topic{Lower bound}Take \(x\ne0\) with \(m(x)=0\) and let
+\(y_v=x_v-(x_a+x_b)/2\). Translation preserves energy and
+\(Q(y)=Q(x)+W((x_a+x_b)/2)^2\ge Q(x)\).
+Write \(H=y_a^2+y_b^2\). Since \(y_a+y_b=0\), the two edges from
+any path vertex \(v\) to \(a,b\) contribute \(2y_v^2+H\).
+The edge \(ab\) contributes \(2H\). Discarding the nonnegative energy
+of path edges gives
+\[
+  2\energy(x)=2\energy(y)
+  \ \ge\ 4\!\sum_{v\ne a,b}y_v^2 + 2NH
+  \ \ge\ Q(y)\ \ge\ Q(x).
+\]
+Here each path vertex has degree at most four and \(a,b\) have degree
+\(N-1\). By \eqref{eq:rayleigh}, the gap is at least \(1/2\).
+The universal bound on page~\pageref{sec:universal} now shows that
+this sequence has limit exactly \(1/2\).
+
+\bigskip
+\begin{minipage}[t]{.42\linewidth}
+\topic{Numerical check}These samples illustrate the two asymptotic regimes.
+For each order we diagonalized the symmetric normalized Laplacian
+directly and took the second eigenvalue. The middle column averages
+12 uniform histories. The same 12 seeds are used at each order, so each history grows along a fixed sequence of choices. All bounds above were proved independently of these data.
+\end{minipage}\hfill
+\begin{minipage}[t]{.55\linewidth}
+\small\centering
+\begin{tabular}[t]{@{}rrr@{}}
+\toprule
+\textbf{Vertices} & \textbf{Uniform mean} & \textbf{Fixed edge}\\
+\midrule
+16   & 0.2865286 & 0.5356107 \\
+32   & 0.1510784 & 0.5091106 \\
+64   & 0.0818048 & 0.5023368 \\
+128  & 0.0478763 & 0.5005931 \\
+256  & 0.0286287 & 0.5001494 \\
+512  & 0.0166004 & 0.5000375 \\
+1024 & 0.0102400 & 0.5000094 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\newpage
+\section{Reading the formal proof}
+
+The public namespace is \id{TLMC.P00000001677}. The theorem
+\id{main} in \id{lean4/Main.lean} is
+\[
+ \neg\exists c\in\R,\quad 1/2<c\ \land\
+       \text{\id{Uniform.Concentrates}}(c).
+\]
+The predicate states that, for every \(\varepsilon>0\), the exact
+probability of \(|X_n-c|\ge\varepsilon\) tends to zero. The strict
+inequality in the English and Chinese statements is preserved. Excluding
+every such real \(c\) also excludes explicit choices.
+
+\topic{Graph and spectrum}
+\id{Patch} records a chronological sequence of active-face replacements.
+\id{Network} glues the histories from the two sides of the seed.
+An orientation toward older neighbors counts edges once, with the
+three seed edges oriented cyclically. \id{Network.graph} forgets this
+orientation. The theorem \id{normalized_eq} links the matrix to
+Mathlib's \id{SimpleGraph.lapMatrix}.
+\id{Network.gap_spec} proves attainment of the least positive eigenvalue
+from the matrix eigenvector equation. Connectivity and the
+one-dimensional nullspace justify the identification with the second
+eigenvalue.
+
+\topic{The finite law}
+\id{Uniform.Vertex} has four initial labels and \(n\) new labels.
+\id{Schedule} ensures that all vertices are used exactly once.
+\id{avg_cons} averages over the entire current face set at every step.
+\id{Valid.payoff_eq} identifies the terminal payoff with the graph
+gap. The trace used for the maximum records all potentials up to its
+horizon and is zero thereafter. Its endpoint distribution agrees with
+the earlier averages by \id{Uniform.same_tail}.
+
+\medskip
+{\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}p{.414\linewidth}p{.556\linewidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Lean theorem, relative to the namespace}\\
+\midrule
+Universal finite bound & \id{Network.finite_bound}\\
+Exclusion along every path & \id{pathwise}\\
+Any law supported on growing graphs & \id{no_convergence_in_probability}\\
+Uniform first moment and tails & \id{Uniform.mean_zero}, \id{Uniform.concentrates_zero}\\
+Finite maximum over a time interval & \id{Uniform.maximal}\\
+Uniform growth on a probability space & \id{Uniform.Realizes.almost_sure}\\
+Sharpness of the upper bound & \id{Fan.sharp}\\
+\bottomrule
+\end{tabular}\par}
+
+\medskip
+\topic{Reproduction}
+From \id{lean4/}, run \id{lake build} followed by
+{\small\verb|lake env lean --run Verify.lean|} for the separate kernel replay.
+From the submission directory, \id{python3 check.py} tests exact
+counts on 15,748 histories including prefixes, plus 54 larger examples.
+The optional \id{python3 experiment.py} needs NumPy and reproduces
+the numerical table. The proof imports neither script.
+
+\topic{Audit}Lean 4.19.0 rechecked 631 declarations from 28 proof
+modules. The main theorem depends only on \id{propext},
+\id{Classical.choice} and \id{Quot.sound}.
+
+\figcap{Prepared autonomously by OpenAI Codex for subPTcon.
+The submission includes the source, reproduction commands and verification results.}
+\end{document}
